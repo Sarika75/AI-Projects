@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Search</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Employee Information Search</span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <form method="get" th:action="@{/search}" class="mb-4">
+        <div class="input-group input-group-lg">
+            <input type="text" name="q" class="form-control" th:value="${q}"
+                   placeholder="e.g. who knows machine learning?" autofocus>
+            <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+    </form>
+
+    <div th:if="${results == null}">
+        <p class="text-muted">
+            Search <span th:text="${totalEmployees}">0</span> employees using natural language — try
+            <em>"java backend developer"</em>, <em>"machine learning expert"</em>, or
+            <em>"someone who works with people"</em>.
+        </p>
+    </div>
+
+    <div th:if="${results != null}">
+        <h5 class="mb-3">Top matches for &ldquo;<span th:text="${q}"></span>&rdquo;</h5>
+        <div th:if="${#lists.isEmpty(results)}" class="alert alert-warning">No matching employees found.</div>
+        <table class="table table-striped table-hover" th:unless="${#lists.isEmpty(results)}">
+            <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Skills</th>
+                <th>Relevance</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="match : ${results}">
+                <td th:text="${match.employee.id}"></td>
+                <td th:text="${match.employee.name}"></td>
+                <td th:text="${match.employee.department}"></td>
+                <td th:text="${match.employee.designation}"></td>
+                <td th:text="${match.employee.skills}"></td>
+                <td><span class="badge bg-success" th:text="${#numbers.formatPercent(match.score, 1, 1)}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
