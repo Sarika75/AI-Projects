@@ -39,7 +39,7 @@ public class AiChatApplication implements CommandLineRunner {
                 .build();
 
         List<ChatMessage> conversation = new ArrayList<>();
-        conversation.add(SystemMessage.from("You are a helpful AI assistant."));
+        conversation.add(SystemMessage.from("Help me with new features of Java 21"));
 
         System.out.println("=== AI Chat Application ===");
         System.out.println("Model: " + modelName + " @ " + ollamaBaseUrl);
