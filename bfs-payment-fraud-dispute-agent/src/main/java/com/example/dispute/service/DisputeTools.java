@@ -29,7 +29,7 @@ public class DisputeTools {
     private final TransactionRepository transactionRepository;
     private final CardRepository cardRepository;
 
-    @Tool("Returns the full details of a dispute: reason, customer statement, status, and the disputed transaction including amount, merchant, channel, card-present flag and card status.")
+    @Tool("Returns the full details of a dispute: reason, customer statement, status, and the disputed transaction including amount, merchant, channel, card-present flag, plus the internal account id and card id needed by other tools.")
     @Transactional(readOnly = true)
     public String getDisputeDetails(Long disputeId) {
         Dispute d = disputeRepository.findWithDetailsById(disputeId)
@@ -37,7 +37,7 @@ public class DisputeTools {
         Transaction t = d.getTransaction();
         Account a = t.getAccount();
         String cardInfo = t.getCard() != null
-                ? "%s (%s, status %s)".formatted(t.getCard().getMaskedNumber(), t.getCard().getNetwork(), t.getCard().getStatus())
+                ? "id %d, %s (%s, status %s)".formatted(t.getCard().getId(), t.getCard().getMaskedNumber(), t.getCard().getNetwork(), t.getCard().getStatus())
                 : "none";
         return """
                 Dispute #%d
@@ -50,7 +50,7 @@ public class DisputeTools {
                 - merchant: %s (category: %s, country: %s)
                 - channel: %s, card present: %s, txn status: %s
                 - card used: %s
-                Account: %s (%s), balance %s
+                Account: id %d, number %s (%s), balance %s
                 Customer: %s (username %s)
                 """.formatted(
                 d.getId(), d.getReason(), d.getStatus(),
@@ -60,11 +60,11 @@ public class DisputeTools {
                 t.getMerchantName(), t.getMerchantCategory(), t.getMerchantCountry(),
                 t.getChannel(), t.isCardPresent(), t.getStatus(),
                 cardInfo,
-                a.getAccountNumber(), a.getType(), a.getBalance(),
+                a.getId(), a.getAccountNumber(), a.getType(), a.getBalance(),
                 d.getRaisedBy().getFullName(), d.getRaisedBy().getUsername());
     }
 
-    @Tool("Returns up to 20 most recent transactions on the given account within the last N days, for velocity and pattern analysis.")
+    @Tool("Returns up to 20 most recent transactions on the given internal account id within the last N days, for velocity and pattern analysis.")
     @Transactional(readOnly = true)
     public String getRecentTransactions(Long accountId, int days) {
         Account account = new Account();
