@@ -68,7 +68,7 @@ public class CustomerController {
     public String newDispute(@RequestParam Long transactionId,
                              @AuthenticationPrincipal UserDetails principal, Model model) {
         AppUser user = currentUser(principal);
-        Transaction txn = transactionRepository.findById(transactionId).orElseThrow();
+        Transaction txn = transactionRepository.findWithDetailsById(transactionId).orElseThrow();
         if (!txn.getAccount().getOwner().getId().equals(user.getId())) {
             throw new SecurityException("Not your transaction");
         }
