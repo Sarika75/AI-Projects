@@ -9,7 +9,7 @@ credit). Human fraud analysts review the AI output and apply the final decision.
 ## Tech stack
 
 - Java 21, Spring Boot 3.x (Spring MVC)
-- Spring Data JPA + MySQL 8
+- Spring Data JPA + H2 (file-based; optional MySQL 8 profile included)
 - Spring Security (form login, role-based access: `CUSTOMER` / `AGENT`)
 - Thymeleaf + Bootstrap 5
 - Claude via the Anthropic API (LangChain4j `AnthropicChatModel`) through the
@@ -34,30 +34,26 @@ Triage tools available to the agent: `getDisputeDetails`, `getRecentTransactions
 | `ANTHROPIC_BASE_URL` | `https://llmgw-wp.tekstac.com/v1` | Anthropic-compatible endpoint; LangChain4j appends `/messages` |
 | `ANTHROPIC_MODEL` | `global.anthropic.claude-sonnet-5-5` | Triage model |
 | `ANTHROPIC_FAST_MODEL` | `global.anthropic.claude-haiku-5-5` | Chat assistant model |
-| `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | local MySQL | Datasource |
+| `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | file H2 under `./data` | Datasource |
 | `SERVER_PORT` | `8080` | HTTP port |
 | `SEED_DEMO_DATA` | `true` | Seed demo users/accounts/transactions on first start |
 
 ## Run
 
 ```bash
-# Start MySQL 8 (or point DB_URL at an existing instance)
-docker compose up -d
-
 export ANTHROPIC_API_KEY=<your-tekstac-gateway-key>
 mvn spring-boot:run
 ```
 
-App: http://localhost:8080
+App: http://localhost:8080 — uses file-based H2 (`./data/fraud_dispute_db`),
+console at `/h2-console`. No external database required.
 
-### Without MySQL (quick local run)
+### Optional: MySQL 8
 
 ```bash
-export ANTHROPIC_API_KEY=<key>
-mvn spring-boot:run -Dspring-boot.run.profiles=local
+docker compose up -d
+mvn spring-boot:run -Dspring-boot.run.profiles=mysql
 ```
-
-Uses in-memory H2; console at `/h2-console`.
 
 ## Demo users
 
