@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dispute Queue - Agent Console</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/agent/queue}">Fraud Agent Console</a>
+        <div class="navbar-nav">
+            <a class="nav-link active" th:href="@{/agent/queue}">Dispute Queue</a>
+        </div>
+        <form class="ms-auto" th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Dispute queue</h4>
+        <form class="d-flex gap-2" method="get" th:action="@{/agent/queue}">
+            <select class="form-select form-select-sm" name="status" onchange="this.form.submit()">
+                <option value="" th:selected="${selectedStatus == null}">All statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                        th:selected="${s == selectedStatus}"></option>
+            </select>
+        </form>
+    </div>
+    <div class="card shadow-sm">
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr><th>#</th><th>Filed</th><th>Customer</th><th>Merchant</th><th>Amount</th><th>Risk</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(disputes)}"><td colspan="8" class="text-muted">Queue is empty.</td></tr>
+            <tr th:each="d : ${disputes}">
+                <td th:text="${d.id}"></td>
+                <td th:text="${#temporals.format(d.createdAt, 'yyyy-MM-dd')}"></td>
+                <td th:text="${d.raisedBy.fullName}"></td>
+                <td th:text="${d.transaction.merchantName}"></td>
+                <td th:text="${d.transaction.amount + ' ' + d.transaction.currency}"></td>
+                <td>
+                    <span th:if="${d.riskScore != null}" class="badge"
+                          th:classappend="${d.riskScore >= 70 ? 'text-bg-danger' : (d.riskScore >= 40 ? 'text-bg-warning' : 'text-bg-success')}"
+                          th:text="${d.riskScore}"></span>
+                    <span th:if="${d.riskScore == null}" class="text-muted">-</span>
+                </td>
+                <td><span class="badge text-bg-secondary" th:text="${d.status}"></span></td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/agent/disputes/{id}(id=${d.id})}">Review</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+package com.example.dispute.model;
+
+public enum FraudCategory {
+    CARD_NOT_PRESENT,
+    CARD_PRESENT_COUNTERFEIT,
+    ACCOUNT_TAKEOVER,
+    PHISHING_SOCIAL_ENGINEERING,
+    FIRST_PARTY_FRAUD,
+    FRIENDLY_FRAUD,
+    MERCHANT_ERROR,
+    NOT_FRAUD,
+    UNKNOWN
+}

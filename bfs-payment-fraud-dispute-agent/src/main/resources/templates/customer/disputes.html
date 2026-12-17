@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Disputes - Fraud Dispute Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/customer/dashboard}">Dispute Portal</a>
+        <div class="navbar-nav">
+            <a class="nav-link" th:href="@{/customer/dashboard}">Dashboard</a>
+            <a class="nav-link" th:href="@{/customer/transactions}">Transactions</a>
+            <a class="nav-link active" th:href="@{/customer/disputes}">My Disputes</a>
+            <a class="nav-link" th:href="@{/customer/assistant}">AI Assistant</a>
+        </div>
+        <form class="ms-auto" th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+<div class="container py-4">
+    <h4 class="mb-3">My disputes</h4>
+    <div class="card shadow-sm">
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr><th>#</th><th>Filed</th><th>Merchant</th><th>Amount</th><th>Reason</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(disputes)}"><td colspan="7" class="text-muted">No disputes yet.</td></tr>
+            <tr th:each="d : ${disputes}">
+                <td th:text="${d.id}"></td>
+                <td th:text="${#temporals.format(d.createdAt, 'yyyy-MM-dd')}"></td>
+                <td th:text="${d.transaction.merchantName}"></td>
+                <td th:text="${d.transaction.amount + ' ' + d.transaction.currency}"></td>
+                <td th:text="${d.reason}"></td>
+                <td><span class="badge text-bg-secondary" th:text="${d.status}"></span></td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/customer/disputes/{id}(id=${d.id})}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
