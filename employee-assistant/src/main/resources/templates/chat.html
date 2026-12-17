@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Employee Assistant</span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container mt-4" style="max-width: 800px;">
+    <div th:if="${#lists.isEmpty(history)}" class="text-muted mb-4">
+        <p>Ask the assistant about employees — it can call tools to look up data and do calculations. Try:</p>
+        <ul>
+            <li><em>"Show me the details of employee 3"</em></li>
+            <li><em>"What is the annual salary of employee 5?"</em></li>
+            <li><em>"How many leave days does employee 1 have left?"</em></li>
+            <li><em>"If employee 1 uses 5 more days, what's left?"</em></li>
+        </ul>
+    </div>
+
+    <div th:each="turn : ${history}">
+        <div class="d-flex justify-content-end mb-2">
+            <div class="card bg-primary text-white" style="max-width: 75%;">
+                <div class="card-body py-2 px-3" th:text="${turn.question}"></div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-start mb-3">
+            <div class="card bg-light" style="max-width: 75%;">
+                <div class="card-body py-2 px-3">
+                    <small class="text-muted d-block">Assistant</small>
+                    <span th:text="${turn.answer}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" th:action="@{/chat}" class="mt-3">
+        <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Ask about an employee..."
+                   autocomplete="off" autofocus required>
+            <button class="btn btn-primary" type="submit">Send</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
