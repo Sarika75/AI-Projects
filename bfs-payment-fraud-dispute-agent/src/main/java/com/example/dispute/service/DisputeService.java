@@ -43,10 +43,11 @@ public class DisputeService {
         if (txn.getStatus() != TransactionStatus.POSTED) {
             throw new IllegalStateException("Only posted transactions can be disputed");
         }
-        boolean open = disputeRepository.existsByTransactionAndStatusNotIn(txn,
+        var existing = disputeRepository.findFirstByTransactionAndStatusNotIn(txn,
                 List.of(DisputeStatus.APPROVED, DisputeStatus.REJECTED, DisputeStatus.RESOLVED));
-        if (open) {
-            throw new IllegalStateException("An open dispute already exists for this transaction");
+        if (existing.isPresent()) {
+            throw new IllegalStateException(
+                    "This transaction already has an open dispute (#" + existing.get().getId() + ")");
         }
 
         Dispute dispute = new Dispute();

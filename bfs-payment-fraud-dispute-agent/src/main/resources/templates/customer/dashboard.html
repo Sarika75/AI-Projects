@@ -61,8 +61,14 @@
                         <td th:text="${t.merchantName}"></td>
                         <td th:text="${t.amount + ' ' + t.currency}"></td>
                         <td th:text="${t.channel}"></td>
-                        <td><a class="btn btn-sm btn-outline-danger"
-                               th:href="@{/customer/disputes/new(transactionId=${t.id})}">Report</a></td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               th:if="${openDisputes.containsKey(t.id)}"
+                               th:href="@{/customer/disputes/{id}(id=${openDisputes[t.id]})}">Dispute open</a>
+                            <a class="btn btn-sm btn-outline-danger"
+                               th:if="${!openDisputes.containsKey(t.id)}"
+                               th:href="@{/customer/disputes/new(transactionId=${t.id})}">Report</a>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

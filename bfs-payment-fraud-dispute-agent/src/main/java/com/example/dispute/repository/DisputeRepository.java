@@ -26,5 +26,7 @@ public interface DisputeRepository extends JpaRepository<Dispute, Long> {
 
     boolean existsByTransactionAndStatusNotIn(Transaction transaction, List<DisputeStatus> statuses);
 
+    Optional<Dispute> findFirstByTransactionAndStatusNotIn(Transaction transaction, List<DisputeStatus> statuses);
+
     List<Dispute> findByRaisedBy(AppUser raisedBy);
 }

@@ -2,7 +2,9 @@ package com.example.dispute.controller;
 
 import com.example.dispute.ai.CustomerAssistant;
 import com.example.dispute.model.AppUser;
+import com.example.dispute.model.Dispute;
 import com.example.dispute.model.DisputeReason;
+import com.example.dispute.model.DisputeStatus;
 import com.example.dispute.model.Transaction;
 import com.example.dispute.repository.AccountRepository;
 import com.example.dispute.repository.AppUserRepository;
@@ -45,12 +47,14 @@ public class CustomerController {
         var recent = accounts.stream()
                 .flatMap(a -> transactionRepository.findByAccountOrderByTimestampDesc(a).stream())
                 .limit(8).toList();
+        var disputes = disputeRepository.findByRaisedByOrderByCreatedAtDesc(user);
         model.addAttribute("user", user);
         model.addAttribute("accounts", accounts);
         model.addAttribute("cards", accounts.stream()
                 .flatMap(a -> cardRepository.findByAccount(a).stream()).toList());
         model.addAttribute("recentTransactions", recent);
-        model.addAttribute("disputes", disputeRepository.findByRaisedByOrderByCreatedAtDesc(user));
+        model.addAttribute("disputes", disputes);
+        model.addAttribute("openDisputes", openDisputeMap(disputes));
         return "customer/dashboard";
     }
 
@@ -61,6 +65,8 @@ public class CustomerController {
                 .flatMap(a -> transactionRepository.findByAccountOrderByTimestampDesc(a).stream())
                 .toList();
         model.addAttribute("transactions", txns);
+        model.addAttribute("openDisputes",
+                openDisputeMap(disputeRepository.findByRaisedByOrderByCreatedAtDesc(user)));
         return "customer/transactions";
     }
 
@@ -134,5 +140,15 @@ public class CustomerController {
 
     private AppUser currentUser(UserDetails principal) {
         return userRepository.findByUsername(principal.getUsername()).orElseThrow();
+    }
+
+    /** Maps transaction id -> open dispute id, so the UI can link instead of offering Report. */
+    private java.util.Map<Long, Long> openDisputeMap(List<Dispute> disputes) {
+        java.util.Map<Long, Long> map = new java.util.HashMap<>();
+        disputes.stream()
+                .filter(d -> !List.of(DisputeStatus.APPROVED, DisputeStatus.REJECTED, DisputeStatus.RESOLVED)
+                        .contains(d.getStatus()))
+                .forEach(d -> map.put(d.getTransaction().getId(), d.getId()));
+        return map;
     }
 }
